@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <body style="font-family: sans-serif; padding: 16px;">
+    <h3>Prompt to Figma</h3>
+    <textarea rows="10" id="prompt" placeholder="Describe your design..." style="width: 100%; margin-bottom: 8px;"></textarea>
+    <button id="generate">Generate Design</button>
+    <p id="status" style="margin-top: 12px;"></p>
+
+    <script>
+      const statusEl = document.getElementById("status");
+
+      document.getElementById("generate").onclick = () => {
+        const prompt = document.getElementById("prompt").value;
+        if (!prompt) return;
+
+        statusEl.textContent = "Generating design...";
+        parent.postMessage({ pluginMessage: { type: "generate-design", prompt } }, "*");
+      };
+
+      window.onmessage = (event) => {
+        const msg = event.data.pluginMessage;
+        if (!msg) return;
+        if (msg.type === "done") statusEl.textContent = msg.message;
+        if (msg.type === "error") statusEl.textContent = msg.message;
+      };
+    </script>
+  </body>
+</html>
